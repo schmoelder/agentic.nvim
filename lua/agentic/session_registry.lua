@@ -54,6 +54,19 @@ local function remembered_sessions(tabpage)
     return vim.t[tabpage].agentic_session_keys or {}
 end
 
+--- @param tabpage integer
+--- @return integer|nil session_key
+local function last_hidden_session_key(tabpage)
+    local keys = remembered_sessions(tabpage)
+    for index = #keys, 1, -1 do
+        local key = keys[index]
+        local session = SessionRegistry.get(key)
+        if session and not session.widget:get_visible_tab_id() then
+            return key
+        end
+    end
+end
+
 --- @param session_key integer
 --- @return integer|nil tabpage
 --- @return integer[]|nil keys
@@ -448,16 +461,9 @@ function SessionRegistry.resolve_or_create(callback, current_tab_only)
     if current_tab_only then
         instance = SessionRegistry.visible_here()
         if not instance then
-            local keys = remembered_sessions(vim.api.nvim_get_current_tabpage())
-            for index = #keys, 1, -1 do
-                local last_shown = SessionRegistry.get(keys[index])
-                if
-                    last_shown and not last_shown.widget:get_visible_tab_id()
-                then
-                    instance = last_shown
-                    break
-                end
-            end
+            local key =
+                last_hidden_session_key(vim.api.nvim_get_current_tabpage())
+            instance = key and SessionRegistry.get(key)
         end
     else
         instance = SessionRegistry.current()
@@ -543,12 +549,17 @@ function SessionRegistry.create_with_current_session_guard(
 end
 
 --- @param session_key integer
-function SessionRegistry.destroy(session_key)
+--- @param show_previous boolean|nil
+function SessionRegistry.destroy(session_key, show_previous)
     local session = SessionRegistry.sessions[session_key]
 
     if not session then
         return
     end
+
+    local tabpage = show_previous and session.widget:get_visible_tab_id() or nil
+    local replace_here = tabpage ~= nil
+        and tabpage == vim.api.nvim_get_current_tabpage()
 
     SessionRegistry.sessions[session_key] = nil
 
@@ -579,6 +590,18 @@ function SessionRegistry.destroy(session_key)
     -- it earlier sees the dying session.
     -- Required lazily: `ui.window_decoration` requires this module back.
     require("agentic.ui.window_decoration").refresh_buffer_names()
+
+    if
+        replace_here
+        and tabpage
+        and tabpage == vim.api.nvim_get_current_tabpage()
+        and not SessionRegistry.visible_here()
+    then
+        local previous_key = last_hidden_session_key(tabpage)
+        if previous_key then
+            SessionRegistry.show_session(previous_key)
+        end
+    end
 end
 
 --- Destroys the visible session in this tab, else the most recently visible one.
@@ -587,7 +610,7 @@ function SessionRegistry.destroy_current()
     local session_key = session and session.session_key
 
     if session_key then
-        SessionRegistry.destroy(session_key)
+        SessionRegistry.destroy(session_key, true)
     end
 end
 

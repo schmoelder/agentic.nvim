@@ -900,7 +900,7 @@ describe("agentic: switch_provider", function()
 
         assert.spy(get_stub).was.called_with(7)
         assert.spy(destroy_stub).was.called(1)
-        assert.spy(destroy_stub).was.called_with(7)
+        assert.spy(destroy_stub).was.called_with(7, true)
         assert.spy(logger_notify_stub).was.called(0)
     end)
 

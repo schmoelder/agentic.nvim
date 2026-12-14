@@ -51,7 +51,9 @@ subprocess.
 
 **Toggle stays in the current tab.**
 `SessionRegistry.resolve_or_create` uses that tab's chat history to reopen its most recent available session.
-Destroying a chat or losing it to a startup failure lets toggle fall back to an earlier one.
+After a startup failure, toggle can fall back to an earlier chat.
+Explicitly destroying the current tab's visible chat immediately shows the most recent remaining live chat from that tab.
+Internal teardown and explicit destruction share the registry removal path, with the switch enabled only for the public destroy action.
 Moving a chat to another tab transfers its history entry.
 When the tab has no chat to reopen, toggle starts a fresh one.
 The general recency fallback made a toggle in an empty tab move another tab's chat, as reported in issue #302.
@@ -192,6 +194,7 @@ prompt to label `select_session` rows.
 | 2026-08-21 | Made restore and `/new` ask for source lifecycle and require explicit destruction.           |
 | 2026-12-07 | Scoped toggle to the current tab's chat.                                                     |
 | 2026-12-10 | Let toggle reopen an earlier chat from the same tab after destruction.                       |
+| 2026-12-14 | Show the previous live chat when explicitly destroying the current tab's chat.               |
 
 ## Sources
 

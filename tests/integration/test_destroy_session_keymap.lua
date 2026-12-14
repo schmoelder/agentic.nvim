@@ -12,7 +12,7 @@ describe("Destroy session keymap", function()
         child.stop()
     end)
 
-    it("destroys the current session with <localLeader>D", function()
+    it("switches to the previous session with <localLeader>D", function()
         child.lua([[
             require("agentic").new_session({ auto_add_to_context = false })
         ]])
@@ -51,8 +51,12 @@ describe("Destroy session keymap", function()
         assert.is_true(child.lua_get([[
             require("agentic.session_registry").sessions[1] == nil
         ]]))
-        assert.is_true(child.lua_get([[
-            require("agentic.session_registry").sessions[2] ~= nil
-        ]]))
+        assert.equal(
+            2,
+            child.lua([[
+            local session = require("agentic.session_registry").visible_here()
+            return session and session.session_key or -1
+        ]])
+        )
     end)
 end)

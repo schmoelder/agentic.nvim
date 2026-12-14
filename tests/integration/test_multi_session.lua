@@ -719,10 +719,6 @@ end)()
             child.api.nvim_set_current_tabpage(first_tab)
             child.lua([[ require("agentic").destroy_session() ]])
             child.flush()
-            assert.equal(-1, visible_key())
-
-            child.lua([[ require("agentic").toggle() ]])
-            child.flush()
             assert.equal(2, visible_key())
             assert.equal(second_tab, session_tab(4))
             assert.equal(3, session_count())
@@ -746,10 +742,7 @@ end)()
             assert.equal(-1, session_tab(2))
 
             child.api.nvim_set_current_tabpage(first_tab)
-            child.lua([[
-            require("agentic").destroy_session()
-            require("agentic").toggle()
-        ]])
+            child.lua([[ require("agentic").destroy_session({ session = 3 }) ]])
             child.flush()
             assert.equal(1, visible_key())
             assert.equal(2, session_count())
@@ -771,6 +764,25 @@ end)()
 
         assert.equal(1, session_count())
         assert.equal(2, visible_key())
+    end)
+
+    it("closes the panel when the tab has no previous chat", function()
+        create_sessions(1)
+        local first_tab = child.api.nvim_get_current_tabpage()
+
+        child.cmd("tabnew")
+        create_sessions(1)
+        local second_tab = child.api.nvim_get_current_tabpage()
+
+        child.api.nvim_set_current_tabpage(first_tab)
+        assert.equal(1, visible_key())
+
+        child.lua([[ require("agentic").destroy_session() ]])
+        child.flush()
+
+        assert.equal(-1, visible_key())
+        assert.equal(second_tab, session_tab(2))
+        assert.equal(1, session_count())
     end)
 
     it("creates no session when destroying with none open", function()

@@ -768,6 +768,8 @@ sessions only.
 `destroy_session(opts)` takes a **session** field naming the key to destroy.
 Without it, it destroys the session visible in the current tab, falling back to
 the most recently opened one.
+If the destroyed session was visible in the current tab, the panel switches to the most recent remaining live session from that tab.
+The panel closes if the tab has no previous session to show.
 
 ```lua
 -- Destroy session 2 without opening it

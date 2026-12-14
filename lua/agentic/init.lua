@@ -183,7 +183,7 @@ function Agentic.destroy_session(opts)
             return
         end
 
-        SessionRegistry.destroy(target)
+        SessionRegistry.destroy(target, true)
         return
     end
 

@@ -469,7 +469,6 @@ exists. |agentic.select_session()| lists every live session.
                                                       *agentic.toggle()*
 agentic.toggle({opts})
   Hide the chat in the current tab or reopen its most recent live chat.
-  After destroying that chat, toggle can reopen an earlier one from the tab.
   If the tab has no chat to reopen, start a new one. Use
   |agentic.select_session()| to open a different live session.
 
@@ -570,7 +569,9 @@ agentic.new_session({opts})
 
                                              *agentic.destroy_session()*
 agentic.destroy_session({opts})
-  Destroy a session and its widget. Hiding keeps it running.
+  Destroy a session and its widget. When it was visible in the current
+  tab, show the most recent remaining live session from that tab. Close
+  the panel if there is no previous session to show.
   An unknown explicit session key reports that no matching session
   exists and leaves all sessions unchanged.
 
